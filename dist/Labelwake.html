@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Reuse partly used label sheets. Set exact margins, skip peeled slots, and print labels offline.">
+<title>Labelwake — Print Workbench</title><style>:root{color-scheme:light;--ink:#252238;--muted:#625d75;--line:#ded7e9;--violet:#4c36aa;--light:#eee8fa;--amber:#8b5015;--page:#f8f5fb;--white:#fff;--mono:ui-monospace,Cascadia Code,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #644ac1;outline-offset:2px}button[hidden]{display:none}
+.top{height:68px;padding:0 max(22px,calc((100% - 1116px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#fff}.brand{font-size:20px;letter-spacing:-.035em;font-weight:850;display:flex;align-items:center;gap:10px}.logo{width:32px;height:32px;display:grid;place-items:center;color:#fff;background:var(--violet);border-radius:9px;font-size:21px}.brand-tag,.eyebrow,.sample-box>span,.stage-caption,footer,.size-top,.size-side{font-family:var(--mono);letter-spacing:.065em}.brand-tag{color:var(--muted);font-size:10px;margin-left:6px;border-left:1px solid var(--line);padding-left:12px}.offline{color:#475251;font-size:12px}.offline i{display:inline-block;border-radius:50%;width:7px;height:7px;background:#36816a;margin-right:4px}
+main{max-width:1160px;margin:auto;padding:0 22px}.intro{display:flex;justify-content:space-between;align-items:end;padding:39px 0 29px;gap:18px}.eyebrow{font-size:11px;font-weight:800;color:var(--violet);margin-bottom:7px}h1,h2,p{margin:0}h1{font-size:clamp(35px,5.3vw,65px);max-width:9em;font-weight:885;line-height:.98;letter-spacing:-.074em}h1 em{font:inherit;color:var(--violet)}.intro p{color:var(--muted);margin-top:14px;font-size:15px}.sample-box{width:220px;display:grid;gap:3px;padding:13px 14px;background:#eee7f8;border:1px solid #ded2ef;border-radius:13px}.sample-box>span{font-size:10px;color:var(--violet);font-weight:800}.sample-box b{font-size:14px}.sample-links{display:flex;gap:13px}.sample-box button{justify-self:start}
+.workbench{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:16px;align-items:start}.side,.preview{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #1d113108}.side{padding:19px}.section-head{display:flex;gap:10px;align-items:flex-start}.section-head>b{display:grid;place-items:center;flex:0 0 29px;height:29px;background:var(--light);color:var(--violet);border-radius:8px;font:800 11px var(--mono);margin-top:1px}.section-head h2{font-size:18px;font-weight:845;letter-spacing:-.035em;line-height:1.25}.section-head p{color:var(--muted);font-size:12px;margin-top:3px}.section-head code{background:var(--light);padding:1px 4px;color:#4c337e;border-radius:3px}
+.major{display:block;font-weight:700;font-size:12px;margin:16px 0 10px}.major select{display:block;width:100%;padding:8px 10px;margin-top:4px;border:1px solid #c5bad7;border-radius:8px;background:#faf8fc;font-weight:640;font-size:13px}
+details{padding:5px 0;border-bottom:1px solid #eee8f3}summary{cursor:pointer;font-weight:700;font-size:13px;line-height:1.45;padding:4px 1px;border-radius:5px}summary span{float:right;color:var(--muted);font-size:11px;font-weight:600}details p{font-size:12px;color:var(--muted);margin:7px 0 5px}details .sub{margin-bottom:4px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px 0}.fields label{min-width:0;font-size:11px;font-weight:700}.fields input{display:block;width:100%;border:1px solid #c5bad7;border-radius:6px;padding:5px 6px;font-size:13px;background:#faf8fc}
+hr{border:none;margin:17px 0 1px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}textarea{display:block;width:100%;margin-top:13px;resize:vertical;min-height:100px;max-height:480px;background:#faf8fc;border:1px solid #c5bad7;border-radius:9px;padding:9px;font:12px/1.55 var(--mono);tab-size:2}.inputline{display:flex;justify-content:space-between;align-items:baseline;margin-top:5px;color:var(--muted);font-size:11px}.plain{border:0;background:transparent;padding:2px 0;color:var(--violet);text-decoration:underline;text-underline-offset:2px;font-size:12px;font-weight:750}
+.preview{padding:16px}.preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.sub,.primary{font-size:12px;font-weight:780;line-height:1.4;min-height:36px;padding:7px 11px;border:1px solid #c5bad7;background:#fff;border-radius:8px;white-space:normal}.sub:hover:enabled{background:#f4eefb}.primary{background:var(--violet);border-color:var(--violet);color:white}.primary:hover:enabled{background:#38258b}.primary span{margin-left:3px}.statbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:13px 0 9px}.statbar>div{display:flex;align-items:center;gap:8px;justify-content:center;min-width:0;background:#fcfbfe;padding:5px 2px}.statbar strong{font-size:21px;font-weight:845;line-height:1.2;letter-spacing:-.04em}.statbar span{font-size:11px;font-weight:650;color:var(--muted);white-space:nowrap}.statbar i{display:inline-block;border-radius:2px;width:8px;height:8px;background:#d5c5f5;margin-right:1px}.statbar .peeled{background:#e6b468}.statbar .vacant{background:#d9dce3}
+.notice{color:#5d3b18;font-size:12px;white-space:pre-line;background:#fff5e5;border:1px solid #f2d4a6;border-radius:8px;padding:7px 10px;margin:8px 0 10px}.notice:empty{display:none}
+.stage{position:relative;isolation:isolate;background:#f0eaf8;padding:32px 29px 10px;border-radius:12px;overflow:hidden;min-height:160px;background-image:radial-gradient(#795eb430 .7px,transparent .7px);background-size:12px 12px}.ruler{position:absolute;left:0;right:0;top:0;height:12px;border-bottom:1px solid #d7c8e8;background:repeating-linear-gradient(90deg,#cdbdde 0 1px,transparent 1px 9px) left bottom / 100% 4px no-repeat,#eee6f6}.sheet-wrap{position:relative;margin:0 auto;max-width:440px;width:100%}.size-top,.size-side,.stage-caption{font-size:10px;font-weight:700;color:#5e4c78}.size-top{position:absolute;top:-18px;text-align:center;width:100%}.size-side{position:absolute;right:calc(100% + 6px);top:50%;writing-mode:vertical-rl;transform:rotate(180deg) translateY(50%);white-space:nowrap}#sheet{position:relative;aspect-ratio:215.9/279.4;width:100%;overflow:hidden;box-shadow:0 8px 21px #2b174b2b,0 0 0 1px #695b812f;background:#fff}#sheet>svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:3}.slot{position:absolute;padding:0;border:1px solid #ded6e6;background:#faf9fc;min-height:0;border-radius:3px;color:#716485;font:700 clamp(5px,1.15vw,9px) var(--mono);text-align:right;overflow:hidden}.slot span{position:absolute;right:2px;bottom:1px;line-height:1}.slot:hover{border-color:#5339ae;background:#eae2f9;z-index:4}.slot:focus-visible{outline-offset:-2px;z-index:4}.slot.ready{background:#f0eafa;border-color:#d5c8eb}.slot.used{background:repeating-linear-gradient(-38deg,#fff1dd,#fff1dd 4px,#fae3be 4px,#fae3be 6px);border-color:#e9c481;color:#743f13}.stage-caption{text-align:center;margin-top:10px}.actions{padding-top:11px}.actions>div{display:flex;flex-wrap:wrap;gap:7px}.actions p{font-size:11px;color:var(--muted);margin-top:6px}footer{display:flex;justify-content:space-between;gap:10px;padding:13px 0 18px;font-size:10px;color:#625473}
+#print-target{display:none}
+@media(max-width:755px){.intro{padding-top:25px}.workbench{grid-template-columns:1fr}.side,.preview{padding:13px}.sample-box{width:auto;min-width:150px}.sheet-wrap{max-width:400px}.stage{padding-left:24px;padding-right:24px}}
+@media(max-width:430px){.top{height:54px;padding:0 12px}.brand{font-size:17px}.brand-tag{display:none}.offline{font-size:11px}main{padding:0 11px}.intro{align-items:start;flex-direction:column;gap:11px}.intro p{font-size:13px}.sample-box{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;padding:6px 8px}.sample-box b{font-size:12px}.preview-head{gap:7px}.preview-head .sub{max-width:100px}.statbar>div{gap:4px}.statbar strong{font-size:17px}footer{flex-direction:column}}
+@media print{.top,main{display:none!important}body{background:transparent!important;margin:0!important;padding:0!important}#print-target{display:block;line-height:0;margin:0;padding:0;overflow:hidden}#print-target svg{display:block}}
+</style><style id="print-rules"></style>
+</head><body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">◩</span> Labelwake <span class="brand-tag">PRINT WORKBENCH</span></div><span class="offline"><i></i> Offline · no uploads</span></header>
+<main>
+<section class="intro"><div><div class="eyebrow">STOCK ROOM / 01</div><h1>Make the most of<br>your <em>label sheet.</em></h1><p>Mark the slots you've already peeled. Fill the rest, then print at actual size.</p></div><div class="sample-box"><span>SAMPLE RUN</span><b>Pantry &amp; stock labels</b><div class="sample-links"><button id="demo" class="plain" type="button">Reset sample</button><button id="blank" class="plain" type="button">Start blank</button></div></div></section>
+<div class="workbench">
+<section class="side" aria-label="Layout controls">
+<div class="section-head"><b>01</b><div><h2>Sheet &amp; stock</h2><p>Match the measurements on your stock.</p></div></div>
+<label class="major" for="preset">Sheet preset <select id="preset"><option value="letter">US Letter · 30 slots</option><option value="a4">A4 · 24 slots</option><option value="custom">Custom geometry</option></select></label>
+<details id="geometry"><summary>Sheet geometry <span>mm</span></summary>
+<div class="fields" id="geometry-fields">
+<label>Paper width<input data-key="paperW" type="number" step=".001" min="70" max="350"></label><label>Paper height<input data-key="paperH" type="number" step=".001" min="100" max="455"></label>
+<label>Columns<input data-key="cols" type="number" step="1" min="1" max="12"></label><label>Rows<input data-key="rows" type="number" step="1" min="1" max="30"></label>
+<label>Label width<input data-key="w" type="number" step=".001" min="15"></label><label>Label height<input data-key="h" type="number" step=".001" min="8"></label>
+<label>Column gap<input data-key="gapX" type="number" step=".001" min="0"></label><label>Row gap<input data-key="gapY" type="number" step=".001" min="0"></label>
+<label>Left margin<input data-key="left" type="number" step=".001" min="0"></label><label>Top margin<input data-key="top" type="number" step=".001" min="0"></label>
+</div><p>Generic starting layouts, not a manufacturer template. Changing preset or slot counts resets peeled slots.</p>
+</details>
+<details id="alignment"><summary>Printer alignment <span>mm</span></summary><div class="fields"><label>Horizontal shift<input data-key="shiftX" type="number" step=".001" min="-10" max="10"></label><label>Vertical shift<input data-key="shiftY" type="number" step=".001" min="-10" max="10"></label></div><p>Positive values move right and down. Print a proof on plain paper; check the ruler and hold it against the stock. Turn off browser headers and footers, and select 100% or Actual size.</p><button id="proof" class="sub" type="button">Print alignment proof</button></details>
+<hr>
+<div class="section-head"><b>02</b><div><h2>Label text</h2><p>One label per line. Add <code> | </code> for a second line.</p></div></div>
+<label class="sr" for="labeltext">Labels, one per line</label><textarea id="labeltext" rows="7" spellcheck="false" placeholder="Example: JASMINE RICE | Bin A-01"></textarea>
+<div class="inputline"><span id="input-count"></span><button class="plain" id="clear-text" type="button">Clear text</button></div>
+</section>
+<section class="preview" aria-labelledby="preview-title">
+<div class="preview-head"><div class="section-head"><b>03</b><div><h2 id="preview-title">Sheet preview</h2><p>Click a slot to mark it as peeled or available.</p></div></div><button class="sub" id="reset" type="button">Clear peeled marks</button></div>
+<div class="statbar" aria-label="Layout summary"><div><strong id="placed">0</strong><span><i class="placed"></i> Ready</span></div><div><strong id="peeled">0</strong><span><i class="peeled"></i> Peeled</span></div><div><strong id="vacant">0</strong><span><i class="vacant"></i> Empty</span></div></div>
+<p class="notice" id="notice" role="status" aria-live="polite"></p>
+<div class="stage"><div class="ruler" aria-hidden="true"></div><div class="sheet-wrap"><div class="size-top" id="paper-width" aria-hidden="true"></div><div class="size-side" id="paper-height" aria-hidden="true"></div><div id="sheet"></div></div><div class="stage-caption" id="stage-caption"></div></div>
+<div class="actions"><div><button id="print" class="primary" type="button">Print labels</button><button id="svg" class="sub" type="button">Save SVG</button><button id="overflow" class="sub" type="button" hidden>Save remaining text</button></div><p>Print at 100% or Actual size. Refeed only if your printer and label stock allow partly used sheets.</p></div>
+</section>
+</div>
+<footer><span>LABELWAKE / FIELD TOOL No. 01</span><span>Labels stay in this tab. Reloading resets the sheet.</span></footer>
+</main>
+<div id="print-target" aria-hidden="true"></div>
+<script>/* Labelwake layout model. Millimetres throughout; positions are never inferred from CSS pixels. */
+const LabelCore = (() => {
+  const presets={
+    letter:{paperW:215.9,paperH:279.4,cols:3,rows:10,w:66.675,h:25.4,gapX:3.175,gapY:0,left:4.762,top:12.7},
+    a4:{paperW:210,paperH:297,cols:3,rows:8,w:63.5,h:33.9,gapX:2.5,gapY:0,left:7.25,top:12.9}
+  };
+  const keys=['paperW','paperH','cols','rows','w','h','gapX','gapY','left','top','shiftX','shiftY'];
+  const round=n=>Math.round(n*1000)/1000;
+  function normalize(raw){
+    const g={};
+    for(const k of keys){ const v=String(raw[k]??'').trim();
+      if(!/^-?\d+(?:\.\d{1,3})?$/.test(v)||!Number.isFinite(Number(v))) throw Error('Enter numbers with no more than three decimal places.');
+      g[k]=Number(v);
+    }
+    if(g.paperW<70||g.paperH<100||g.paperW>350||g.paperH>455) throw Error('Paper must be 70–350 mm wide and 100–455 mm tall.');
+    if(!Number.isInteger(g.cols)||!Number.isInteger(g.rows)||g.cols<1||g.rows<1||g.cols>12||g.rows>30||g.cols*g.rows>150) throw Error('Use 1–12 columns, 1–30 rows, and a maximum of 150 slots.');
+    if(g.w<15||g.h<8||g.gapX<0||g.gapY<0||g.left<0||g.top<0) throw Error('Use labels at least 15 × 8 mm and nonnegative margins and gaps.');
+    if(Math.abs(g.shiftX)>10||Math.abs(g.shiftY)>10) throw Error('Printer shifts must be between −10 and +10 mm.');
+    if(round(g.left+g.w*g.cols+g.gapX*(g.cols-1))>g.paperW||round(g.top+g.h*g.rows+g.gapY*(g.rows-1))>g.paperH) throw Error('The grid runs past the paper. Reduce the label size, gaps, or margins.');
+    return g;
+  }
+  function parseLabels(raw){
+    if(raw.length>90000) throw Error('The label list exceeds 90,000 characters.');
+    const out=[];
+    for(const [i,l] of raw.replace(/\r\n?/g,'\n').split('\n').entries()){
+      if(!l.trim()) continue;
+      const split=l.trim().match(/^(.+?)\s+\|\s+(.*)$/);
+      const a=(split?split[1]:l).trim(), b=(split?split[2]:'').trim();
+      if(a.length>160||b.length>160) throw Error('Line '+(i+1)+' is too long. Use no more than 160 characters per line of label text.');
+      if(/[\u0000-\u0008\u000b-\u001f\ufffe\uffff]/.test(a+b)) throw Error('Line '+(i+1)+' contains a non-printing character.');
+      out.push({a,b,raw:l.trim()});
+      if(out.length>250) throw Error('Use up to 250 labels at a time.');
+    }
+    return out;
+  }
+  function allocate(g,used,labels){
+    let n=0;
+    const slots=Array.from({length:g.cols*g.rows},(_,i)=>{
+      const x=round(g.left+(i%g.cols)*(g.w+g.gapX)),y=round(g.top+Math.floor(i/g.cols)*(g.h+g.gapY));
+      return {i,x,y,used:used.has(i),label:used.has(i)?null:(labels[n++]??null)};
+    });
+    const peeled=slots.filter(s=>s.used).length, placed=Math.min(n,labels.length);
+    return {slots,peeled,placed,overflow:labels.slice(placed),vacant:slots.length-peeled-placed};
+  }
+  function typeset(label,g,measure){
+    const pad=Math.min(3, g.h*.2, g.w*.12);
+    const available=g.w-2*pad, room=g.h-2*pad;
+    let size=Math.min(5.8,room/(label.b?2.05:1.15));
+    const advance=Math.max(.0001,measure(label.a,700),label.b?measure(label.b,400)*.73:0);
+    size=Math.min(size,available/advance);
+    size=Math.floor(size*1000)/1000;
+    const start=label.b?g.h/2-size*.13:g.h/2+size*.35;
+    return {size,start,pad,inkWidth:advance*size,sub:size*.73,next:start+size*.98,small:size<1.94||(label.b&&size*.73<1.75)};
+  }
+  function placementSafety(g,s,t){
+    const x=s.x+g.shiftX+t.pad,y=s.y+g.shiftY;
+    return x>=0&&x+t.inkWidth<=g.paperW+.001&&y+t.start-t.size>=0&&y+(s.label.b?t.next+t.sub*.25:t.start+t.size*.25)<=g.paperH;
+  }
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  function labelMark(g,s,t,shifted){
+    const x=round(s.x+t.pad+(shifted?g.shiftX:0)), y=s.y+(shifted?g.shiftY:0);
+    const a='<text x="'+x+'" y="'+round(y+t.start)+'" font-size="'+t.size+'" font-weight="700" xml:space="preserve">'+esc(s.label.a)+'</text>';
+    const b=s.label.b?'<text x="'+x+'" y="'+round(y+t.next)+'" font-size="'+round(t.sub)+'" font-weight="400" xml:space="preserve">'+esc(s.label.b)+'</text>':'';
+    return a+b;
+  }
+  function artwork(g,slots,layouts,mode){
+    const statics='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+g.paperW+' '+g.paperH+'" width="'+g.paperW+'mm" height="'+g.paperH+'mm" font-family="Arial, Liberation Sans, sans-serif" fill="#101018">';
+    const cells=mode==='proof'?slots.map(s=>'<rect x="'+round(s.x+g.shiftX)+'" y="'+round(s.y+g.shiftY)+'" width="'+g.w+'" height="'+g.h+'" fill="none" stroke="#151518" stroke-width=".18"/>').join(''):'';
+    let ruler='';
+    if(mode==='proof'){
+      const x1=(g.paperW-(g.paperW>=120?100:50))/2,y=Math.min(g.paperH-11,g.paperH*.8),len=g.paperW>=120?100:50,step=10;
+      for(let a=0;a<=len;a+=step) ruler+='<path d="M'+round(x1+a)+' '+round(y-2)+'v4" stroke="#101018" stroke-width=".24"/>';
+      ruler+='<path d="M'+round(x1)+' '+round(y)+'h'+len+'" stroke="#101018" stroke-width=".24"/><rect x="'+round(x1)+'" y="'+round(y+2.6)+'" width="'+len+'" height="6" fill="white"/><text x="'+round(x1+len/2)+'" y="'+round(y+6)+'" font-size="3" text-anchor="middle">'+len+' mm between end ticks · Actual size</text>';
+    }
+    return statics+(mode==='proof'?cells+ruler:slots.filter(s=>s.label).map(s=>labelMark(g,s,layouts.get(s.i),true)).join(''))+'</svg>';
+  }
+  return {presets,keys,round,normalize,parseLabels,allocate,typeset,placementSafety,esc,labelMark,artwork};
+})();
+if(typeof module!=='undefined') module.exports=LabelCore;
+</script><script>(() => {
+  const C=LabelCore, $=q=>document.querySelector(q), els=Object.fromEntries([...document.querySelectorAll('[data-key]')].map(n=>[n.dataset.key,n]));
+  const sample=['JASMINE RICE | Bin A-01','RED LENTILS | Bin A-02','ROLLED OATS | Bin A-03','CHICKPEAS | Bin A-04','BLACK BEANS | Bin B-01','COUSCOUS | Bin B-02','POLENTA | Bin B-03','CORN FLOUR | Bin B-04','PUMPKIN SEEDS | Bin C-01','SESAME SEEDS | Bin C-02','GROUND CINNAMON | Bin C-03','COCOA POWDER | Bin C-04'].join('\n');
+  const ctx=document.createElement('canvas').getContext('2d');
+  const measure=(x,w)=>{ctx.font=w+' 100px Arial, Liberation Sans, sans-serif';return ctx.measureText(x).width/100;};
+  let used=new Set(), ready=null, lastGrid='';
+  const pct=(v,t)=>C.round(v*100/t)+'%';
+  function loadPreset(key){
+    if(key==='custom'){ $('#geometry').open=true;return; }
+    for(const [k,v] of Object.entries({...C.presets[key],shiftX:0,shiftY:0}))els[k].value=v;
+    used.clear();lastGrid='';render();
+  }
+  function resetDemo(){
+    $('#preset').value='letter'; loadPreset('letter');
+    used=new Set([0,1,2,4,7,10,13,16,19]);
+    $('#labeltext').value=sample; render();
+  }
+  function render(focus){
+    ready=null;
+    let g,labels;
+    const sheet=$('#sheet'), msg=$('#notice'), positions=['placed','peeled','vacant'];
+    $('#overflow').hidden=true; $('#print').disabled=true; $('#svg').disabled=true; $('#proof').disabled=true;
+    $('#print-target').replaceChildren();$('#print-rules').textContent=''; 
+    try {g=C.normalize(Object.fromEntries(Object.entries(els).map(([k,el])=>[k,el.value])));labels=C.parseLabels($('#labeltext').value);}
+    catch(error){sheet.replaceChildren();msg.textContent=error.message;positions.forEach(id=>$('#'+id).textContent='—');$('#input-count').textContent='Check the highlighted sheet message';$('#paper-width').textContent='';$('#paper-height').textContent='';$('#stage-caption').textContent='No valid layout to print';return;}
+    const key=g.cols+'×'+g.rows;
+    if(lastGrid&&key!==lastGrid) used.clear();
+    lastGrid=key;
+    const plan=C.allocate(g,used,labels), layouts=new Map();
+    let small=0,outside=0;
+    for(const s of plan.slots) if(s.label){const t=C.typeset(s.label,g,measure);layouts.set(s.i,t);if(t.small)small++;if(!C.placementSafety(g,s,t))outside++;}
+    ready={g,plan,layouts,printable:plan.placed>0&&!small&&!outside};
+    $('#print').disabled=!ready.printable; $('#svg').disabled=!ready.printable;
+    $('#proof').disabled=false; $('#overflow').hidden=!plan.overflow.length;
+    const warnings=[];
+    if(plan.overflow.length) warnings.push(plan.overflow.length+' label'+(plan.overflow.length===1?'':'s')+' will not fit on this sheet. Save the remaining text for another sheet.');
+    if(small)warnings.push(small+' label'+(small===1?' has':'s have')+' text below the minimum print size. Shorten the text or use larger labels.');
+    if(outside)warnings.push(outside+' label'+(outside===1?' reaches':'s reach')+' beyond the paper after shifting. Reduce the alignment shifts.');
+    msg.textContent=warnings.join('\n');
+    for(const id of positions)$('#'+id).textContent=String(plan[id]);
+    $('#input-count').textContent=labels.length+' label'+(labels.length===1?'':'s')+' entered';
+    $('#paper-width').textContent=g.paperW+' mm';$('#paper-height').textContent=g.paperH+' mm';
+    $('#stage-caption').textContent=key+' slots · Row-by-row fill'+(g.shiftX||g.shiftY?' · Alignment shift applied':'');
+    sheet.style.aspectRatio=g.paperW+' / '+g.paperH;
+    const frag=document.createDocumentFragment();
+    for(const s of plan.slots){
+      const b=document.createElement('button');b.type='button';b.className='slot'+(s.used?' used':s.label?' ready':'');b.dataset.slot=s.i;
+      b.style.left=pct(s.x,g.paperW);b.style.top=pct(s.y,g.paperH);b.style.width=pct(g.w,g.paperW);b.style.height=pct(g.h,g.paperH);
+      b.setAttribute('aria-pressed',String(s.used));b.setAttribute('aria-label','Peeled slot '+(s.i+1)+(s.used?'':s.label?' · '+s.label.a:' · empty'));
+      const sp=document.createElement('span');sp.setAttribute('aria-hidden','true');sp.textContent=String(s.i+1);b.append(sp);
+      frag.append(b);
+    }
+    sheet.replaceChildren(frag);
+    const art=C.artwork(g,plan.slots,layouts,'labels').replace('<svg ','<svg aria-hidden="true" focusable="false" ');
+    sheet.insertAdjacentHTML('beforeend',art);
+    if(focus!==undefined) sheet.querySelector('[data-slot="'+focus+'"]')?.focus({preventScroll:true});
+    if(ready.printable) setPrint('labels');
+  }
+  function setPrint(mode){
+    if(!ready)return;
+    const {g,plan,layouts}=ready;
+    $('#print-rules').textContent='@page { size:'+g.paperW+'mm '+g.paperH+'mm; margin:0; } @media print{#print-target{width:'+g.paperW+'mm;height:'+g.paperH+'mm;}}';
+    $('#print-target').innerHTML=C.artwork(g,plan.slots,layouts,mode);
+  }
+  function showPrint(mode){
+    if(!ready||mode==='labels'&&!ready.printable)return;
+    setPrint(mode);
+    window.print();
+  }
+  window.addEventListener('afterprint',()=>{if(ready?.printable)setPrint('labels');else $('#print-target').replaceChildren();});
+  function save(name,content,type){
+    const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
+  }
+  $('#preset').addEventListener('change',e=>loadPreset(e.target.value));
+  for(const [k,v] of Object.entries(els))v.addEventListener('input',()=>{if(!k.startsWith('shift'))$('#preset').value='custom';render();});
+  $('#labeltext').addEventListener('input',()=>render());
+  $('#clear-text').onclick=()=>{$('#labeltext').value='';render();$('#labeltext').focus();};
+  $('#reset').onclick=()=>{used.clear();render();};
+  $('#demo').onclick=resetDemo;
+  $('#blank').onclick=()=>{used.clear();$('#labeltext').value='';render();$('#labeltext').focus();};
+  $('#sheet').addEventListener('keydown',e=>{
+    const b=e.target.closest('button[data-slot]');if(!ready||!b)return;
+    const i=Number(b.dataset.slot),{cols,rows}=ready.g;
+    const target={ArrowUp:i-cols,ArrowDown:i+cols,ArrowLeft:i%cols===0?-1:i-1,ArrowRight:i%cols===cols-1?-1:i+1}[e.key];
+    if(target===undefined)return;
+    e.preventDefault();if(target>=0&&target<cols*rows)$('#sheet').querySelector('[data-slot="'+target+'"]')?.focus();
+  });
+  $('#sheet').onclick=e=>{const b=e.target.closest('button[data-slot]');if(!b)return;const n=Number(b.dataset.slot);if(used.has(n))used.delete(n);else used.add(n);render(n);};
+  $('#print').onclick=()=>showPrint('labels');
+  $('#proof').onclick=()=>showPrint('proof');
+  $('#svg').onclick=()=>{if(ready?.printable)save('Labelwake-sheet.svg',C.artwork(ready.g,ready.plan.slots,ready.layouts,'labels'),'image/svg+xml');};
+  $('#overflow').onclick=()=>{if(ready?.plan.overflow.length)save('Labelwake-remaining-labels.txt',ready.plan.overflow.map(x=>x.raw).join('\n')+'\n','text/plain;charset=utf-8');};
+  resetDemo();
+})();
+</script>
+</body></html>
