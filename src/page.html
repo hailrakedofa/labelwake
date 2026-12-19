@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Reuse partly used label sheets. Set exact margins, skip peeled slots, and print labels offline.">
+<title>Labelwake — Print Workbench</title><style>/*CSS*/</style><style id="print-rules"></style>
+</head><body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">◩</span> Labelwake <span class="brand-tag">PRINT WORKBENCH</span></div><span class="offline"><i></i> Offline · no uploads</span></header>
+<main>
+<section class="intro"><div><div class="eyebrow">STOCK ROOM / 01</div><h1>Make the most of<br>your <em>label sheet.</em></h1><p>Mark the slots you've already peeled. Fill the rest, then print at actual size.</p></div><div class="sample-box"><span>SAMPLE RUN</span><b>Pantry &amp; stock labels</b><div class="sample-links"><button id="demo" class="plain" type="button">Reset sample</button><button id="blank" class="plain" type="button">Start blank</button></div></div></section>
+<div class="workbench">
+<section class="side" aria-label="Layout controls">
+<div class="section-head"><b>01</b><div><h2>Sheet &amp; stock</h2><p>Match the measurements on your stock.</p></div></div>
+<label class="major" for="preset">Sheet preset <select id="preset"><option value="letter">US Letter · 30 slots</option><option value="a4">A4 · 24 slots</option><option value="custom">Custom geometry</option></select></label>
+<details id="geometry"><summary>Sheet geometry <span>mm</span></summary>
+<div class="fields" id="geometry-fields">
+<label>Paper width<input data-key="paperW" type="number" step=".001" min="70" max="350"></label><label>Paper height<input data-key="paperH" type="number" step=".001" min="100" max="455"></label>
+<label>Columns<input data-key="cols" type="number" step="1" min="1" max="12"></label><label>Rows<input data-key="rows" type="number" step="1" min="1" max="30"></label>
+<label>Label width<input data-key="w" type="number" step=".001" min="15"></label><label>Label height<input data-key="h" type="number" step=".001" min="8"></label>
+<label>Column gap<input data-key="gapX" type="number" step=".001" min="0"></label><label>Row gap<input data-key="gapY" type="number" step=".001" min="0"></label>
+<label>Left margin<input data-key="left" type="number" step=".001" min="0"></label><label>Top margin<input data-key="top" type="number" step=".001" min="0"></label>
+</div><p>Generic starting layouts, not a manufacturer template. Changing preset or slot counts resets peeled slots.</p>
+</details>
+<details id="alignment"><summary>Printer alignment <span>mm</span></summary><div class="fields"><label>Horizontal shift<input data-key="shiftX" type="number" step=".001" min="-10" max="10"></label><label>Vertical shift<input data-key="shiftY" type="number" step=".001" min="-10" max="10"></label></div><p>Positive values move right and down. Print a proof on plain paper; check the ruler and hold it against the stock. Turn off browser headers and footers, and select 100% or Actual size.</p><button id="proof" class="sub" type="button">Print alignment proof</button></details>
+<hr>
+<div class="section-head"><b>02</b><div><h2>Label text</h2><p>One label per line. Add <code> | </code> for a second line.</p></div></div>
+<label class="sr" for="labeltext">Labels, one per line</label><textarea id="labeltext" rows="7" spellcheck="false" placeholder="Example: JASMINE RICE | Bin A-01"></textarea>
+<div class="inputline"><span id="input-count"></span><button class="plain" id="clear-text" type="button">Clear text</button></div>
+</section>
+<section class="preview" aria-labelledby="preview-title">
+<div class="preview-head"><div class="section-head"><b>03</b><div><h2 id="preview-title">Sheet preview</h2><p>Click a slot to mark it as peeled or available.</p></div></div><button class="sub" id="reset" type="button">Clear peeled marks</button></div>
+<div class="statbar" aria-label="Layout summary"><div><strong id="placed">0</strong><span><i class="placed"></i> Ready</span></div><div><strong id="peeled">0</strong><span><i class="peeled"></i> Peeled</span></div><div><strong id="vacant">0</strong><span><i class="vacant"></i> Empty</span></div></div>
+<p class="notice" id="notice" role="status" aria-live="polite"></p>
+<div class="stage"><div class="ruler" aria-hidden="true"></div><div class="sheet-wrap"><div class="size-top" id="paper-width" aria-hidden="true"></div><div class="size-side" id="paper-height" aria-hidden="true"></div><div id="sheet"></div></div><div class="stage-caption" id="stage-caption"></div></div>
+<div class="actions"><div><button id="print" class="primary" type="button">Print labels</button><button id="svg" class="sub" type="button">Save SVG</button><button id="overflow" class="sub" type="button" hidden>Save remaining text</button></div><p>Print at 100% or Actual size. Refeed only if your printer and label stock allow partly used sheets.</p></div>
+</section>
+</div>
+<footer><span>LABELWAKE / FIELD TOOL No. 01</span><span>Labels stay in this tab. Reloading resets the sheet.</span></footer>
+</main>
+<div id="print-target" aria-hidden="true"></div>
+<script>/*CORE*/</script><script>/*UI*/</script>
+</body></html>

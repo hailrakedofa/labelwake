@@ -1,0 +1,133 @@
+import { chromium } from 'playwright';
+import axe from 'axe-core';
+import assert from 'node:assert/strict';
+import { mkdtempSync,readFileSync,rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { resolve,join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const tmp=mkdtempSync(join(tmpdir(),'labelwake-qa-'));
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+const context=await browser.newContext({offline:true,viewport:{width:1360,height:1080}});
+const page=await context.newPage();
+const errs=[],requests=[];
+page.on('pageerror',e=>errs.push(e.message));
+page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+let checks=0, scans=0, pdfs=0;
+const is=(a,b)=>{checks++;assert.deepEqual(a,b);};
+const check=(x,msg)=>{checks++;assert.ok(x,msg);};
+const count=async id=>Number(await page.locator('#'+id).textContent());
+const l=id=>page.locator('#'+id);
+const field=k=>page.locator('[data-key="'+k+'"]');
+const press=async (id,key)=>page.locator(id).press(key);
+const svgtext=()=>page.locator('#print-target svg text').allTextContents();
+const open=async id=>{if(!await l(id).evaluate(el=>el.open))await l(id).locator('summary').click();};
+const scan=async name=>{
+  const failures=await page.evaluate(async src=>{
+    if(!window.axe)eval(src);
+    return (await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]);
+  },axe.source);
+  scans++;check(failures.length===0,name+JSON.stringify(failures));
+};
+const download=async (id,name)=>{
+  const [d]=await Promise.all([page.waitForEvent('download'),l(id).click()]);
+  is(d.suggestedFilename(),name);return readFileSync(await d.path(),'utf8');
+};
+async function printRead(name,y,x,expect,omit){
+  const filename=join(tmp,name+'.pdf');await page.pdf({path:filename,preferCSSPageSize:true});
+  if(process.env.NO_POPPLER)return;
+  const meta=execFileSync('pdfinfo',[filename],{encoding:'utf8'});
+  check(/Pages:\s+1\b/.test(meta),name+' single sheet: '+meta);
+  const size=meta.match(/Page size:\s+([\d.]+) x ([\d.]+) pts/);
+  check(size&&Math.abs(Number(size[1])-y)<1&&Math.abs(Number(size[2])-x)<1,name+' paper size '+size);
+  const content=execFileSync('pdftotext',[filename,'-'],{encoding:'utf8'});
+  check(content.includes(expect),name+' PDF text '+content);
+  check(!content.includes(omit),name+' filtered PDF content');
+  pdfs++;
+}
+try{
+  const html=resolve(process.env.LABELWAKE_HTML||'dist/Labelwake.html');
+  await page.goto(pathToFileURL(html).href);
+  is(await page.title(),'Labelwake — Print Workbench');
+  is(await page.locator('.slot').count(),30);
+  is(await Promise.all(['placed','peeled','vacant'].map(count)),[12,9,9]);
+  check(await l('notice').textContent()==='','demo fits without error');
+  is(await page.locator('.slot.used').count(),9);
+  is(await page.locator('.slot.ready').count(),12);
+  is((await svgtext())[0],'JASMINE RICE');
+  is((await svgtext()).at(-1),'Bin C-04');
+  const svg=await download('svg','Labelwake-sheet.svg');
+  check(svg.includes('width="215.9mm" height="279.4mm"'),'letter SVG width and height');
+  is((svg.match(/<text /g)||[]).length,24);
+  check(!/<rect|<script|https:\/\//.test(svg),'only label text and no links/grid marks');
+  await printRead('sample-letter',612,792,'JASMINE RICE','Slot 1');
+  await scan('desktop sample');
+  await page.locator('[data-slot="3"]').click();
+  is(await count('peeled'),10);
+  check(await page.locator('[data-slot="3"]').getAttribute('aria-pressed')==='true','focus restore and pressed state');
+  is(await page.evaluate(()=>document.activeElement.dataset.slot),'3');
+  await press('[data-slot="3"]','ArrowRight');
+  is(await page.evaluate(()=>document.activeElement.dataset.slot),'4');
+  await press('[data-slot="4"]','Space');
+  is(await count('peeled'),9);
+  is(await page.locator('[data-slot="4"]').getAttribute('aria-pressed'),'false');
+  await l('reset').click();is(await count('peeled'),0);is(await count('vacant'),18);
+  const stock=Array.from({length:34},(_,i)=>'TEXT '+String(i+1).padStart(2,'0')).join('\n');
+  await l('labeltext').fill(stock);
+  is(await count('placed'),30);
+  check((await l('notice').textContent()).includes('4 labels will not fit'),'overflow count visible');
+  is(await download('overflow','Labelwake-remaining-labels.txt'),'TEXT 31\nTEXT 32\nTEXT 33\nTEXT 34\n');
+  await scan('overflow');
+  await l('preset').selectOption('a4');
+  is(await page.locator('.slot').count(),24);
+  is(await count('placed'),24);
+  await printRead('custom-a4',595.28,841.89,'TEXT 24','TEXT 25');
+  const d=await download('svg','Labelwake-sheet.svg');
+  check(d.includes('210mm')&&d.includes('297mm')&&!d.includes('TEXT 25'),'A4 clipping by allocation only');
+  await l('blank').click();is(await l('labeltext').inputValue(),'');is(await count('placed'),0);check(await l('print').isDisabled(),'empty print disabled');
+  await l('labeltext').fill('Tea & Milk <large> | Batch 2\nCafé');
+  const literal=await download('svg','Labelwake-sheet.svg');check(literal.includes('Tea &amp; Milk &lt;large&gt;'),'SVG title escaped');
+  is((await svgtext()).slice(0,3),['Tea & Milk <large>','Batch 2','Café']);
+  await open('alignment');await field('shiftX').fill('2.25');await field('shiftY').fill('-1.5');
+  const shifted=await download('svg','Labelwake-sheet.svg');
+  const coords=s=>[...s.matchAll(/<text x="([^"]+)" y="([^"]+)"/g)][0].slice(1).map(Number);
+  const a=coords(literal),b=coords(shifted);
+  check(Math.abs(b[0]-a[0]-2.25)<.001,'horizontal offset exactly once');
+  check(Math.abs(b[1]-a[1]+1.5)<.001,'vertical offset exactly once');
+  await page.evaluate(()=>{window.print=()=>{window.proofCalls=(window.proofCalls||0)+1;};});
+  await l('proof').click();is(await page.evaluate(()=>window.proofCalls),1);
+  is(await page.locator('#print-target svg rect').count(),25);
+  check((await svgtext())[0].includes('100 mm'),'100 mm proof ruler');
+  await printRead('alignment-a4',595.28,841.89,'100 mm between end ticks','Tea & Milk');
+  await l('print').click();is(await page.evaluate(()=>window.proofCalls),2);
+  check((await svgtext()).includes('Café'),'print button restores labels after proof');
+  await open('geometry');await field('left').fill('5');await field('shiftX').fill('-10');
+  check((await l('notice').textContent()).includes('beyond the paper'),'paper clipping refused');
+  check(await l('print').isDisabled(),'clipped label cannot click print');
+  is(await page.locator('#print-target svg').count(),0);
+  await field('shiftX').fill('0');check(await l('print').isEnabled(),'print restored after fixing shift');
+  await open('geometry');await field('w').fill('300');check((await l('notice').textContent()).includes('runs past the paper'),'bad footprint catches field mistake');
+  check(await l('svg').isDisabled(),'invalid bounds blocks export');
+  await scan('invalid state');
+  await l('demo').click();await l('labeltext').fill('W'.repeat(125));
+  check((await l('notice').textContent()).includes('minimum print size'),'tiny name warns');
+  check(await l('svg').isDisabled(),'tiny name cannot silently download');
+  await l('demo').click();
+  await open('geometry');await open('alignment');
+  await scan('all controls');
+  for(const width of [320,340,360,390,414,480,540,600,680,735,754,755,756,780,850,910,1024,1160,1360,1600]){
+    await page.setViewportSize({width,height:850});
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page fits at '+width);
+    check(await page.evaluate(()=>{const r=document.querySelector('#sheet').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.width>150;}),'sheet accessible at '+width);
+  }
+  await page.setViewportSize({width:360,height:800});await scan('360px controls');
+  await page.locator('#geometry summary').click();await page.locator('#alignment summary').click();
+  if(process.env.SCREENSHOT_DIR){
+    await page.screenshot({path:join(process.env.SCREENSHOT_DIR,'mobile.jpg'),type:'jpeg',quality:84,fullPage:true});
+    await page.setViewportSize({width:1320,height:1080});
+    await page.screenshot({path:join(process.env.SCREENSHOT_DIR,'demo.jpg'),type:'jpeg',quality:85,fullPage:true});
+  }
+  is(errs,[]);is(requests,[]);
+  console.log(`Labelwake: ${checks} Chromium ${browser.version()} assertions, ${scans} WCAG/axe scans, ${pdfs} printed PDFs read back, 20 viewport widths, no external requests`);
+}finally{await browser.close();rmSync(tmp,{recursive:true,force:true});}
