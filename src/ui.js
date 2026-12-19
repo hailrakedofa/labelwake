@@ -3,7 +3,9 @@
   const sample=['JASMINE RICE | Bin A-01','RED LENTILS | Bin A-02','ROLLED OATS | Bin A-03','CHICKPEAS | Bin A-04','BLACK BEANS | Bin B-01','COUSCOUS | Bin B-02','POLENTA | Bin B-03','CORN FLOUR | Bin B-04','PUMPKIN SEEDS | Bin C-01','SESAME SEEDS | Bin C-02','GROUND CINNAMON | Bin C-03','COCOA POWDER | Bin C-04'].join('\n');
   const ctx=document.createElement('canvas').getContext('2d');
   const measure=(x,w)=>{ctx.font=w+' 100px Arial, Liberation Sans, sans-serif';return ctx.measureText(x).width/100;};
-  let used=new Set(), ready=null, lastGrid='';
+  let used=new Set(), ready=null, lastGrid='', projectBase='', openRequest=0, pendingProject=null;
+  const readGeometry=()=>Object.fromEntries(Object.entries(els).map(([k,el])=>[k,el.value]));
+  const projectStamp=()=>JSON.stringify([$('#preset').value,readGeometry(),[...used].sort((a,b)=>a-b),$('#labeltext').value]);
   const pct=(v,t)=>C.round(v*100/t)+'%';
   function loadPreset(key){
     if(key==='custom'){ $('#geometry').open=true;return; }
@@ -21,11 +23,13 @@
     const sheet=$('#sheet'), msg=$('#notice'), positions=['placed','peeled','vacant'];
     $('#overflow').hidden=true; $('#print').disabled=true; $('#svg').disabled=true; $('#proof').disabled=true;
     $('#print-target').replaceChildren();$('#print-rules').textContent=''; 
-    try {g=C.normalize(Object.fromEntries(Object.entries(els).map(([k,el])=>[k,el.value])));labels=C.parseLabels($('#labeltext').value);}
+    $('#save-project').disabled=true;
+    try {g=C.normalize(readGeometry());labels=C.parseLabels($('#labeltext').value);}
     catch(error){sheet.replaceChildren();msg.textContent=error.message;positions.forEach(id=>$('#'+id).textContent='—');$('#input-count').textContent='Check the highlighted sheet message';$('#paper-width').textContent='';$('#paper-height').textContent='';$('#stage-caption').textContent='No valid layout to print';return;}
     const key=g.cols+'×'+g.rows;
     if(lastGrid&&key!==lastGrid) used.clear();
     lastGrid=key;
+    $('#save-project').disabled=false;
     const plan=C.allocate(g,used,labels), layouts=new Map();
     let small=0,outside=0;
     for(const s of plan.slots) if(s.label){const t=C.typeset(s.label,g,measure);layouts.set(s.i,t);if(t.small)small++;if(!C.placementSafety(g,s,t))outside++;}
@@ -71,6 +75,62 @@
   function save(name,content,type){
     const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
   }
+  function projectMessage(message,problem=false){
+    const status=$('#project-status');status.classList.toggle('problem',problem);status.textContent=message;
+  }
+  function applyProject(p){
+    const g=p.geometry;
+    for(const k of C.keys)els[k].value=g[k];
+    $('#preset').value=p.preset;
+    if(p.preset==='custom')$('#geometry').open=true;
+    if(g.shiftX||g.shiftY)$('#alignment').open=true;
+    used=new Set(p.peeledSlots.map(i=>i-1));
+    lastGrid=g.cols+'×'+g.rows;
+    $('#labeltext').value=p.labels;
+    render();
+    projectBase=projectStamp();
+    projectMessage('Project opened. Your sheet is ready to review.');
+  }
+  $('#save-project').onclick=()=>{
+    if(!ready)return;
+    try{
+      save('Labelwake-sheet.labelwake.json',C.writeProject($('#preset').value,ready.g,used,$('#labeltext').value),'application/json;charset=utf-8');
+      projectMessage('Project download prepared. Open it here to resume later.');
+    }catch(error){projectMessage(error.message,true);}
+  };
+  const projectPicker=$('#project-file'), replaceProject=$('#replace-project');
+  $('#open-project').onclick=()=>projectPicker.click();
+  projectPicker.addEventListener('change',async()=>{
+    const file=projectPicker.files[0], request=++openRequest;
+    projectPicker.value='';
+    if(!file)return;
+    let p;
+    try {
+      if(file.size>C.PROJECT_MAX_BYTES)throw Error('This project file exceeds 640 KiB.');
+      p=C.readProject(await file.text());
+    } catch(error) {
+      if(request===openRequest)projectMessage(error.message+' Current sheet kept.',true);
+      return;
+    }
+    if(request!==openRequest)return;
+    if(projectStamp()===projectBase)applyProject(p);
+    else{
+      pendingProject=p;
+      replaceProject.showModal();
+    }
+  });
+  $('#keep-sheet').onclick=()=>replaceProject.close();
+  $('#load-sheet').onclick=()=>{
+    const p=pendingProject;
+    if(p)applyProject(p);
+    pendingProject=null;
+    replaceProject.close();
+  };
+  replaceProject.addEventListener('close',()=>{
+    if(pendingProject)projectMessage('Project not opened. Current sheet kept.');
+    pendingProject=null;
+    $('#open-project').focus({preventScroll:true});
+  });
   $('#preset').addEventListener('change',e=>loadPreset(e.target.value));
   for(const [k,v] of Object.entries(els))v.addEventListener('input',()=>{if(!k.startsWith('shift'))$('#preset').value='custom';render();});
   $('#labeltext').addEventListener('input',()=>render());
@@ -91,4 +151,5 @@
   $('#svg').onclick=()=>{if(ready?.printable)save('Labelwake-sheet.svg',C.artwork(ready.g,ready.plan.slots,ready.layouts,'labels'),'image/svg+xml');};
   $('#overflow').onclick=()=>{if(ready?.plan.overflow.length)save('Labelwake-remaining-labels.txt',ready.plan.overflow.map(x=>x.raw).join('\n')+'\n','text/plain;charset=utf-8');};
   resetDemo();
+  projectBase=projectStamp();
 })();
