@@ -88,3 +88,32 @@ test('row-major placement against an independent nested-loop oracle',()=>{
     assert.deepEqual(out.overflow,queue.slice(q));
   }
 });
+
+const projectText=(g=letter(),used=new Set([5,2]),labels='Café | Bin 2\n  Green Tea  \nKiwi')=>C.writeProject('custom',g,used,labels);
+test('project round-trip keeps exact geometry, raw labels and sorted one-based marks',()=>{
+  const g=letter({shiftX:-1.375,shiftY:.125}),raw='  Café | Bin 2  \n\nGreen Tea  ';
+  const project=C.readProject(projectText(g,new Set([5,2]),raw));
+  assert.deepEqual(project,{format:'labelwake-sheet',version:1,preset:'custom',geometry:g,peeledSlots:[3,6],labels:raw});
+  assert.equal(projectText(project.geometry,new Set(project.peeledSlots.map(i=>i-1)),project.labels),projectText(g,new Set([5,2]),raw));
+  assert.deepEqual(C.readProject(C.writeProject('a4',{...C.presets.a4,shiftX:-2,shiftY:1},new Set(),'' )).geometry,{...C.presets.a4,shiftX:-2,shiftY:1});
+});
+test('project files reject unknown formats and versions without guessing',()=>{
+  for(const value of ['not JSON','null','[]','{"format":"other","version":1}','{"format":"labelwake-sheet","version":2}','{"format":"labelwake-sheet","version":"1"}'])
+    assert.throws(()=>C.readProject(value),/JSON|project file|version/);
+});
+test('project files reject malformed labels, geometry, preset and peeled slots',()=>{
+  const saved=JSON.parse(projectText());
+  for(const patch of [
+    {labels:null},{labels:4},{labels:'W'.repeat(161)},{labels:Array(251).fill('x').join('\n')},
+    {geometry:null},{geometry:{...saved.geometry,w:''}},{geometry:{...saved.geometry,cols:99}},{geometry:{...saved.geometry,left:71}},
+    {preset:'a4'},{preset:'constructor'},{preset:{toString:'invalid'}},
+    {peeledSlots:'1'},{peeledSlots:[1,1]},{peeledSlots:[0]},{peeledSlots:[31]},{peeledSlots:[2.1]},{peeledSlots:['2']}
+  ]) assert.throws(()=>C.readProject(JSON.stringify({...saved,...patch})));
+});
+test('project can keep every slot peeled, an empty list, and allow a nonprintable draft',()=>{
+  const all=Array.from({length:30},(_,i)=>i),g=letter({shiftX:-10});
+  const saved=C.readProject(projectText(g,new Set(all),''));
+  assert.equal(saved.peeledSlots.length,30);
+  assert.deepEqual([saved.peeledSlots[0],saved.peeledSlots.at(-1),saved.labels,saved.geometry.shiftX],[1,30,'',-10]);
+  assert.equal(C.readProject(projectText(g,new Set([0]),'W'.repeat(125))).labels.length,125);
+});
