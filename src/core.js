@@ -56,6 +56,32 @@ const LabelCore = (() => {
     const x=s.x+g.shiftX+t.pad,y=s.y+g.shiftY;
     return x>=0&&x+t.inkWidth<=g.paperW+.001&&y+t.start-t.size>=0&&y+(s.label.b?t.next+t.sub*.25:t.start+t.size*.25)<=g.paperH;
   }
+  const PROJECT_MAX_BYTES=640*1024, PROJECT_FORMAT='labelwake-sheet';
+  function project(data){
+    if(!data||data.format!==PROJECT_FORMAT)throw Error('Choose a Labelwake project file (.labelwake.json).');
+    if(data.version!==1)throw Error('This Labelwake project version is not supported.');
+    const {preset,geometry,labels,peeledSlots}=data;
+    const fixed=typeof preset==='string'&&Object.hasOwn(presets,preset)?presets[preset]:null;
+    if(typeof preset!=='string'||(!fixed&&preset!=='custom')||!geometry||
+       keys.some(k=>!Object.hasOwn(geometry,k)||typeof geometry[k]!=='number')||typeof labels!=='string')
+      throw Error('The project is missing its sheet settings or label text.');
+    const g=normalize(geometry);
+    if(fixed&&Object.keys(fixed).some(k=>fixed[k]!==g[k]))throw Error('The project geometry does not match its preset.');
+    parseLabels(labels);
+    if(!Array.isArray(peeledSlots)||peeledSlots.length>g.cols*g.rows||
+       peeledSlots.some(i=>!Number.isInteger(i)||i<1||i>g.cols*g.rows)||new Set(peeledSlots).size!==peeledSlots.length)
+      throw Error('The project has invalid or repeated peeled slot numbers.');
+    return {format:PROJECT_FORMAT,version:1,preset,geometry:g,peeledSlots:[...peeledSlots].sort((a,b)=>a-b),labels};
+  }
+  function writeProject(preset,geometry,used,labels){
+    return JSON.stringify(project({format:PROJECT_FORMAT,version:1,preset,geometry,peeledSlots:[...used].map(i=>i+1),labels}),null,2)+'\n';
+  }
+  function readProject(text){
+    let data;
+    try {data=JSON.parse(text);}
+    catch {throw Error('This file is not readable project JSON.');}
+    return project(data);
+  }
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   function labelMark(g,s,t,shifted){
     const x=round(s.x+t.pad+(shifted?g.shiftX:0)), y=s.y+(shifted?g.shiftY:0);
@@ -74,6 +100,6 @@ const LabelCore = (() => {
     }
     return statics+(mode==='proof'?cells+ruler:slots.filter(s=>s.label).map(s=>labelMark(g,s,layouts.get(s.i),true)).join(''))+'</svg>';
   }
-  return {presets,keys,round,normalize,parseLabels,allocate,typeset,placementSafety,esc,labelMark,artwork};
+  return {presets,keys,round,normalize,parseLabels,allocate,typeset,placementSafety,esc,labelMark,artwork,PROJECT_MAX_BYTES,writeProject,readProject};
 })();
 if(typeof module!=='undefined') module.exports=LabelCore;

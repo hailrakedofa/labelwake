@@ -13,10 +13,11 @@ hr{border:none;margin:17px 0 1px}.sr{position:absolute;width:1px;height:1px;padd
 .preview{padding:16px}.preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.sub,.primary{font-size:12px;font-weight:780;line-height:1.4;min-height:36px;padding:7px 11px;border:1px solid #c5bad7;background:#fff;border-radius:8px;white-space:normal}.sub:hover:enabled{background:#f4eefb}.primary{background:var(--violet);border-color:var(--violet);color:white}.primary:hover:enabled{background:#38258b}.primary span{margin-left:3px}.statbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:13px 0 9px}.statbar>div{display:flex;align-items:center;gap:8px;justify-content:center;min-width:0;background:#fcfbfe;padding:5px 2px}.statbar strong{font-size:21px;font-weight:845;line-height:1.2;letter-spacing:-.04em}.statbar span{font-size:11px;font-weight:650;color:var(--muted);white-space:nowrap}.statbar i{display:inline-block;border-radius:2px;width:8px;height:8px;background:#d5c5f5;margin-right:1px}.statbar .peeled{background:#e6b468}.statbar .vacant{background:#d9dce3}
 .notice{color:#5d3b18;font-size:12px;white-space:pre-line;background:#fff5e5;border:1px solid #f2d4a6;border-radius:8px;padding:7px 10px;margin:8px 0 10px}.notice:empty{display:none}
 .stage{position:relative;isolation:isolate;background:#f0eaf8;padding:32px 29px 10px;border-radius:12px;overflow:hidden;min-height:160px;background-image:radial-gradient(#795eb430 .7px,transparent .7px);background-size:12px 12px}.ruler{position:absolute;left:0;right:0;top:0;height:12px;border-bottom:1px solid #d7c8e8;background:repeating-linear-gradient(90deg,#cdbdde 0 1px,transparent 1px 9px) left bottom / 100% 4px no-repeat,#eee6f6}.sheet-wrap{position:relative;margin:0 auto;max-width:440px;width:100%}.size-top,.size-side,.stage-caption{font-size:10px;font-weight:700;color:#5e4c78}.size-top{position:absolute;top:-18px;text-align:center;width:100%}.size-side{position:absolute;right:calc(100% + 6px);top:50%;writing-mode:vertical-rl;transform:rotate(180deg) translateY(50%);white-space:nowrap}#sheet{position:relative;aspect-ratio:215.9/279.4;width:100%;overflow:hidden;box-shadow:0 8px 21px #2b174b2b,0 0 0 1px #695b812f;background:#fff}#sheet>svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:3}.slot{position:absolute;padding:0;border:1px solid #ded6e6;background:#faf9fc;min-height:0;border-radius:3px;color:#716485;font:700 clamp(5px,1.15vw,9px) var(--mono);text-align:right;overflow:hidden}.slot span{position:absolute;right:2px;bottom:1px;line-height:1}.slot:hover{border-color:#5339ae;background:#eae2f9;z-index:4}.slot:focus-visible{outline-offset:-2px;z-index:4}.slot.ready{background:#f0eafa;border-color:#d5c8eb}.slot.used{background:repeating-linear-gradient(-38deg,#fff1dd,#fff1dd 4px,#fae3be 4px,#fae3be 6px);border-color:#e9c481;color:#743f13}.stage-caption{text-align:center;margin-top:10px}.actions{padding-top:11px}.actions>div{display:flex;flex-wrap:wrap;gap:7px}.actions p{font-size:11px;color:var(--muted);margin-top:6px}footer{display:flex;justify-content:space-between;gap:10px;padding:13px 0 18px;font-size:10px;color:#625473}
+.project{margin-top:17px;padding-top:12px;border-top:1px solid var(--line)}.project h3{font-size:14px;line-height:1.2;margin:0}.project p,#replace-project p{font-size:12px;color:var(--muted);margin:5px 0 0}.project-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.project .project-status{margin-top:8px;color:#305747}.project .project-status.problem{color:#804323}.project .project-status:empty{margin:0}#replace-project{max-width:min(390px,calc(100vw - 30px));padding:18px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--white);box-shadow:0 18px 64px #261d3850}#replace-project::backdrop{background:#261d3858}#replace-project h2{font-size:18px}#replace-project .project-actions{justify-content:flex-end}
 #print-target{display:none}
 @media(max-width:755px){.intro{padding-top:25px}.workbench{grid-template-columns:1fr}.side,.preview{padding:13px}.sample-box{width:auto;min-width:150px}.sheet-wrap{max-width:400px}.stage{padding-left:24px;padding-right:24px}}
 @media(max-width:430px){.top{height:54px;padding:0 12px}.brand{font-size:17px}.brand-tag{display:none}.offline{font-size:11px}main{padding:0 11px}.intro{align-items:start;flex-direction:column;gap:11px}.intro p{font-size:13px}.sample-box{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;padding:6px 8px}.sample-box b{font-size:12px}.preview-head{gap:7px}.preview-head .sub{max-width:100px}.statbar>div{gap:4px}.statbar strong{font-size:17px}footer{flex-direction:column}}
-@media print{.top,main{display:none!important}body{background:transparent!important;margin:0!important;padding:0!important}#print-target{display:block;line-height:0;margin:0;padding:0;overflow:hidden}#print-target svg{display:block}}
+@media print{.top,main,#replace-project{display:none!important}body{background:transparent!important;margin:0!important;padding:0!important}#print-target{display:block;line-height:0;margin:0;padding:0;overflow:hidden}#print-target svg{display:block}}
 </style><style id="print-rules"></style>
 </head><body>
 <header class="top"><div class="brand"><span class="logo" aria-hidden="true">◩</span> Labelwake <span class="brand-tag">PRINT WORKBENCH</span></div><span class="offline"><i></i> Offline · no uploads</span></header>
@@ -40,6 +41,12 @@ hr{border:none;margin:17px 0 1px}.sr{position:absolute;width:1px;height:1px;padd
 <div class="section-head"><b>02</b><div><h2>Label text</h2><p>One label per line. Add <code> | </code> for a second line.</p></div></div>
 <label class="sr" for="labeltext">Labels, one per line</label><textarea id="labeltext" rows="7" spellcheck="false" placeholder="Example: JASMINE RICE | Bin A-01"></textarea>
 <div class="inputline"><span id="input-count"></span><button class="plain" id="clear-text" type="button">Clear text</button></div>
+<section class="project" aria-labelledby="project-title">
+<h3 id="project-title">Sheet project</h3><p>Save labels, peeled slots and measurements in one local file.</p>
+<div class="project-actions"><button id="save-project" class="sub" type="button">Save project</button><button id="open-project" class="sub" type="button">Open project</button></div>
+<input id="project-file" type="file" accept=".json,application/json" hidden>
+<p class="project-status" id="project-status" role="status"></p>
+</section>
 </section>
 <section class="preview" aria-labelledby="preview-title">
 <div class="preview-head"><div class="section-head"><b>03</b><div><h2 id="preview-title">Sheet preview</h2><p>Click a slot to mark it as peeled or available.</p></div></div><button class="sub" id="reset" type="button">Clear peeled marks</button></div>
@@ -49,8 +56,13 @@ hr{border:none;margin:17px 0 1px}.sr{position:absolute;width:1px;height:1px;padd
 <div class="actions"><div><button id="print" class="primary" type="button">Print labels</button><button id="svg" class="sub" type="button">Save SVG</button><button id="overflow" class="sub" type="button" hidden>Save remaining text</button></div><p>Print at 100% or Actual size. Refeed only if your printer and label stock allow partly used sheets.</p></div>
 </section>
 </div>
-<footer><span>LABELWAKE / FIELD TOOL No. 01</span><span>Labels stay in this tab. Reloading resets the sheet.</span></footer>
+<footer><span>LABELWAKE / FIELD TOOL No. 01</span><span>No autosave. Save a project to resume later.</span></footer>
 </main>
+<dialog id="replace-project" aria-labelledby="replace-title" aria-describedby="replace-detail">
+<h2 id="replace-title">Replace the current sheet?</h2>
+<p id="replace-detail">Opening this file replaces the labels, peeled slots and settings in this tab.</p>
+<div class="project-actions"><button id="keep-sheet" class="sub" type="button" autofocus>Keep current sheet</button><button id="load-sheet" class="primary" type="button">Replace sheet</button></div>
+</dialog>
 <div id="print-target" aria-hidden="true"></div>
 <script>/* Labelwake layout model. Millimetres throughout; positions are never inferred from CSS pixels. */
 const LabelCore = (() => {
@@ -110,6 +122,32 @@ const LabelCore = (() => {
     const x=s.x+g.shiftX+t.pad,y=s.y+g.shiftY;
     return x>=0&&x+t.inkWidth<=g.paperW+.001&&y+t.start-t.size>=0&&y+(s.label.b?t.next+t.sub*.25:t.start+t.size*.25)<=g.paperH;
   }
+  const PROJECT_MAX_BYTES=640*1024, PROJECT_FORMAT='labelwake-sheet';
+  function project(data){
+    if(!data||data.format!==PROJECT_FORMAT)throw Error('Choose a Labelwake project file (.labelwake.json).');
+    if(data.version!==1)throw Error('This Labelwake project version is not supported.');
+    const {preset,geometry,labels,peeledSlots}=data;
+    const fixed=typeof preset==='string'&&Object.hasOwn(presets,preset)?presets[preset]:null;
+    if(typeof preset!=='string'||(!fixed&&preset!=='custom')||!geometry||
+       keys.some(k=>!Object.hasOwn(geometry,k)||typeof geometry[k]!=='number')||typeof labels!=='string')
+      throw Error('The project is missing its sheet settings or label text.');
+    const g=normalize(geometry);
+    if(fixed&&Object.keys(fixed).some(k=>fixed[k]!==g[k]))throw Error('The project geometry does not match its preset.');
+    parseLabels(labels);
+    if(!Array.isArray(peeledSlots)||peeledSlots.length>g.cols*g.rows||
+       peeledSlots.some(i=>!Number.isInteger(i)||i<1||i>g.cols*g.rows)||new Set(peeledSlots).size!==peeledSlots.length)
+      throw Error('The project has invalid or repeated peeled slot numbers.');
+    return {format:PROJECT_FORMAT,version:1,preset,geometry:g,peeledSlots:[...peeledSlots].sort((a,b)=>a-b),labels};
+  }
+  function writeProject(preset,geometry,used,labels){
+    return JSON.stringify(project({format:PROJECT_FORMAT,version:1,preset,geometry,peeledSlots:[...used].map(i=>i+1),labels}),null,2)+'\n';
+  }
+  function readProject(text){
+    let data;
+    try {data=JSON.parse(text);}
+    catch {throw Error('This file is not readable project JSON.');}
+    return project(data);
+  }
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   function labelMark(g,s,t,shifted){
     const x=round(s.x+t.pad+(shifted?g.shiftX:0)), y=s.y+(shifted?g.shiftY:0);
@@ -128,7 +166,7 @@ const LabelCore = (() => {
     }
     return statics+(mode==='proof'?cells+ruler:slots.filter(s=>s.label).map(s=>labelMark(g,s,layouts.get(s.i),true)).join(''))+'</svg>';
   }
-  return {presets,keys,round,normalize,parseLabels,allocate,typeset,placementSafety,esc,labelMark,artwork};
+  return {presets,keys,round,normalize,parseLabels,allocate,typeset,placementSafety,esc,labelMark,artwork,PROJECT_MAX_BYTES,writeProject,readProject};
 })();
 if(typeof module!=='undefined') module.exports=LabelCore;
 </script><script>(() => {
@@ -136,7 +174,9 @@ if(typeof module!=='undefined') module.exports=LabelCore;
   const sample=['JASMINE RICE | Bin A-01','RED LENTILS | Bin A-02','ROLLED OATS | Bin A-03','CHICKPEAS | Bin A-04','BLACK BEANS | Bin B-01','COUSCOUS | Bin B-02','POLENTA | Bin B-03','CORN FLOUR | Bin B-04','PUMPKIN SEEDS | Bin C-01','SESAME SEEDS | Bin C-02','GROUND CINNAMON | Bin C-03','COCOA POWDER | Bin C-04'].join('\n');
   const ctx=document.createElement('canvas').getContext('2d');
   const measure=(x,w)=>{ctx.font=w+' 100px Arial, Liberation Sans, sans-serif';return ctx.measureText(x).width/100;};
-  let used=new Set(), ready=null, lastGrid='';
+  let used=new Set(), ready=null, lastGrid='', projectBase='', openRequest=0, pendingProject=null;
+  const readGeometry=()=>Object.fromEntries(Object.entries(els).map(([k,el])=>[k,el.value]));
+  const projectStamp=()=>JSON.stringify([$('#preset').value,readGeometry(),[...used].sort((a,b)=>a-b),$('#labeltext').value]);
   const pct=(v,t)=>C.round(v*100/t)+'%';
   function loadPreset(key){
     if(key==='custom'){ $('#geometry').open=true;return; }
@@ -154,11 +194,13 @@ if(typeof module!=='undefined') module.exports=LabelCore;
     const sheet=$('#sheet'), msg=$('#notice'), positions=['placed','peeled','vacant'];
     $('#overflow').hidden=true; $('#print').disabled=true; $('#svg').disabled=true; $('#proof').disabled=true;
     $('#print-target').replaceChildren();$('#print-rules').textContent=''; 
-    try {g=C.normalize(Object.fromEntries(Object.entries(els).map(([k,el])=>[k,el.value])));labels=C.parseLabels($('#labeltext').value);}
+    $('#save-project').disabled=true;
+    try {g=C.normalize(readGeometry());labels=C.parseLabels($('#labeltext').value);}
     catch(error){sheet.replaceChildren();msg.textContent=error.message;positions.forEach(id=>$('#'+id).textContent='—');$('#input-count').textContent='Check the highlighted sheet message';$('#paper-width').textContent='';$('#paper-height').textContent='';$('#stage-caption').textContent='No valid layout to print';return;}
     const key=g.cols+'×'+g.rows;
     if(lastGrid&&key!==lastGrid) used.clear();
     lastGrid=key;
+    $('#save-project').disabled=false;
     const plan=C.allocate(g,used,labels), layouts=new Map();
     let small=0,outside=0;
     for(const s of plan.slots) if(s.label){const t=C.typeset(s.label,g,measure);layouts.set(s.i,t);if(t.small)small++;if(!C.placementSafety(g,s,t))outside++;}
@@ -204,6 +246,62 @@ if(typeof module!=='undefined') module.exports=LabelCore;
   function save(name,content,type){
     const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
   }
+  function projectMessage(message,problem=false){
+    const status=$('#project-status');status.classList.toggle('problem',problem);status.textContent=message;
+  }
+  function applyProject(p){
+    const g=p.geometry;
+    for(const k of C.keys)els[k].value=g[k];
+    $('#preset').value=p.preset;
+    if(p.preset==='custom')$('#geometry').open=true;
+    if(g.shiftX||g.shiftY)$('#alignment').open=true;
+    used=new Set(p.peeledSlots.map(i=>i-1));
+    lastGrid=g.cols+'×'+g.rows;
+    $('#labeltext').value=p.labels;
+    render();
+    projectBase=projectStamp();
+    projectMessage('Project opened. Your sheet is ready to review.');
+  }
+  $('#save-project').onclick=()=>{
+    if(!ready)return;
+    try{
+      save('Labelwake-sheet.labelwake.json',C.writeProject($('#preset').value,ready.g,used,$('#labeltext').value),'application/json;charset=utf-8');
+      projectMessage('Project download prepared. Open it here to resume later.');
+    }catch(error){projectMessage(error.message,true);}
+  };
+  const projectPicker=$('#project-file'), replaceProject=$('#replace-project');
+  $('#open-project').onclick=()=>projectPicker.click();
+  projectPicker.addEventListener('change',async()=>{
+    const file=projectPicker.files[0], request=++openRequest;
+    projectPicker.value='';
+    if(!file)return;
+    let p;
+    try {
+      if(file.size>C.PROJECT_MAX_BYTES)throw Error('This project file exceeds 640 KiB.');
+      p=C.readProject(await file.text());
+    } catch(error) {
+      if(request===openRequest)projectMessage(error.message+' Current sheet kept.',true);
+      return;
+    }
+    if(request!==openRequest)return;
+    if(projectStamp()===projectBase)applyProject(p);
+    else{
+      pendingProject=p;
+      replaceProject.showModal();
+    }
+  });
+  $('#keep-sheet').onclick=()=>replaceProject.close();
+  $('#load-sheet').onclick=()=>{
+    const p=pendingProject;
+    if(p)applyProject(p);
+    pendingProject=null;
+    replaceProject.close();
+  };
+  replaceProject.addEventListener('close',()=>{
+    if(pendingProject)projectMessage('Project not opened. Current sheet kept.');
+    pendingProject=null;
+    $('#open-project').focus({preventScroll:true});
+  });
   $('#preset').addEventListener('change',e=>loadPreset(e.target.value));
   for(const [k,v] of Object.entries(els))v.addEventListener('input',()=>{if(!k.startsWith('shift'))$('#preset').value='custom';render();});
   $('#labeltext').addEventListener('input',()=>render());
@@ -224,6 +322,7 @@ if(typeof module!=='undefined') module.exports=LabelCore;
   $('#svg').onclick=()=>{if(ready?.printable)save('Labelwake-sheet.svg',C.artwork(ready.g,ready.plan.slots,ready.layouts,'labels'),'image/svg+xml');};
   $('#overflow').onclick=()=>{if(ready?.plan.overflow.length)save('Labelwake-remaining-labels.txt',ready.plan.overflow.map(x=>x.raw).join('\n')+'\n','text/plain;charset=utf-8');};
   resetDemo();
+  projectBase=projectStamp();
 })();
 </script>
 </body></html>

@@ -25,6 +25,12 @@
 <div class="section-head"><b>02</b><div><h2>Label text</h2><p>One label per line. Add <code> | </code> for a second line.</p></div></div>
 <label class="sr" for="labeltext">Labels, one per line</label><textarea id="labeltext" rows="7" spellcheck="false" placeholder="Example: JASMINE RICE | Bin A-01"></textarea>
 <div class="inputline"><span id="input-count"></span><button class="plain" id="clear-text" type="button">Clear text</button></div>
+<section class="project" aria-labelledby="project-title">
+<h3 id="project-title">Sheet project</h3><p>Save labels, peeled slots and measurements in one local file.</p>
+<div class="project-actions"><button id="save-project" class="sub" type="button">Save project</button><button id="open-project" class="sub" type="button">Open project</button></div>
+<input id="project-file" type="file" accept=".json,application/json" hidden>
+<p class="project-status" id="project-status" role="status"></p>
+</section>
 </section>
 <section class="preview" aria-labelledby="preview-title">
 <div class="preview-head"><div class="section-head"><b>03</b><div><h2 id="preview-title">Sheet preview</h2><p>Click a slot to mark it as peeled or available.</p></div></div><button class="sub" id="reset" type="button">Clear peeled marks</button></div>
@@ -34,8 +40,13 @@
 <div class="actions"><div><button id="print" class="primary" type="button">Print labels</button><button id="svg" class="sub" type="button">Save SVG</button><button id="overflow" class="sub" type="button" hidden>Save remaining text</button></div><p>Print at 100% or Actual size. Refeed only if your printer and label stock allow partly used sheets.</p></div>
 </section>
 </div>
-<footer><span>LABELWAKE / FIELD TOOL No. 01</span><span>Labels stay in this tab. Reloading resets the sheet.</span></footer>
+<footer><span>LABELWAKE / FIELD TOOL No. 01</span><span>No autosave. Save a project to resume later.</span></footer>
 </main>
+<dialog id="replace-project" aria-labelledby="replace-title" aria-describedby="replace-detail">
+<h2 id="replace-title">Replace the current sheet?</h2>
+<p id="replace-detail">Opening this file replaces the labels, peeled slots and settings in this tab.</p>
+<div class="project-actions"><button id="keep-sheet" class="sub" type="button" autofocus>Keep current sheet</button><button id="load-sheet" class="primary" type="button">Replace sheet</button></div>
+</dialog>
 <div id="print-target" aria-hidden="true"></div>
 <script>/*CORE*/</script><script>/*UI*/</script>
 </body></html>
